@@ -10,7 +10,7 @@ const state = {
   tickets: [], ticketStatus: "", ticketLoading: false, ticketLoaded: false, ticketRequest: 0,
   editingId: null, ticketBusy: false, deleteBusy: false,
   documents: [], documentLoading: false, documentsLoaded: false, documentBusy: false,
-  chatBusy: false, sourceRequest: 0,
+  chatBusy: false, chatAvailability: null, sourceRequest: 0,
 };
 
 class SessionChanged extends Error {}
@@ -139,15 +139,15 @@ function showSignedOut(reason = "") {
   putToken("");
   Object.assign(state, {
     user: null, tickets: [], ticketLoaded: false, ticketLoading: false,
-    ticketBusy: false, deleteBusy: false, editingId: null, chatBusy: false,
+    ticketBusy: false, deleteBusy: false, editingId: null, chatBusy: false, chatAvailability: null,
     documents: [], documentsLoaded: false, documentBusy: false, documentLoading: false,
   });
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   for (const id of ["ticket-rows", "chat-history", "document-rows"]) $(id).replaceChildren();
-  $("chat-empty").hidden = false;
   $("chat-history").hidden = true;
   $("chat-question").value = "";
   $("chat-send").disabled = false;
+  renderChatAvailability();
   $("ticket-form").reset();
   $("auth-form").reset();
   $("delete-description").textContent = "";
@@ -192,6 +192,7 @@ function showView(view) {
   }
   $("current-section").textContent = pages[view];
   if (view === "tickets" && !state.ticketLoaded) void loadTickets();
+  if (view === "chat") void loadChatAvailability();
   if (view === "documents" && !state.documentsLoaded) void loadDocuments();
 }
 
@@ -417,6 +418,46 @@ async function deleteTicket() {
   }
 }
 
+function renderChatAvailability(error = "") {
+  const availability = state.chatAvailability;
+  const ready = availability === "ready";
+  const empty = availability === "empty";
+  const admin = state.user?.role === "admin";
+  $("chat-empty").hidden = !ready || $("chat-history").childElementCount > 0;
+  $("chat-form").hidden = !ready;
+  $("chat-availability").hidden = availability === null || ready;
+  $("chat-availability-actions").hidden = !empty && availability !== "error";
+  $("chat-empty-action").hidden = !empty;
+  if (empty) {
+    $("chat-availability-title").textContent = "Пока нет доступных документов";
+    $("chat-availability-message").textContent = admin
+      ? "Загрузите документ в базу знаний и создайте индекс."
+      : "Ассистент сможет отвечать после публикации проиндексированных документов. Пока можно создать заявку.";
+    $("chat-empty-action").textContent = admin ? "Открыть базу знаний" : "Создать заявку";
+  } else if (availability === "error") {
+    $("chat-availability-title").textContent = "Не удалось проверить базу знаний";
+    $("chat-availability-message").textContent = error;
+  } else if (availability === "loading") {
+    $("chat-availability-title").textContent = "Проверяем базу знаний…";
+    $("chat-availability-message").textContent = "";
+  }
+}
+
+async function loadChatAvailability() {
+  if (!state.user || state.chatAvailability === "loading") return;
+  state.chatAvailability = "loading";
+  renderChatAvailability();
+  try {
+    const {has_indexed_documents: available} = await api("/chat/status");
+    state.chatAvailability = available ? "ready" : "empty";
+    renderChatAvailability();
+  } catch (error) {
+    if (error instanceof SessionChanged) return;
+    state.chatAvailability = "error";
+    renderChatAvailability(error.message);
+  }
+}
+
 function addChatMessage(role, label, text) {
   const chatMessage = node("article", `chat-message ${role}`);
   chatMessage.append(node("strong", "", label), node("p", "", text));
@@ -431,7 +472,7 @@ function addChatMessage(role, label, text) {
 async function askQuestion(event) {
   event.preventDefault();
   const question = $("chat-question").value.trim();
-  if (state.chatBusy || !question) return;
+  if (state.chatBusy || state.chatAvailability !== "ready" || !question) return;
   const session = state.session;
   state.chatBusy = true;
   $("chat-send").disabled = true;
@@ -449,6 +490,7 @@ async function askQuestion(event) {
       }
       pending.append(sources);
     }
+    if (!answer.has_answer) await loadChatAvailability();
   } catch (error) {
     if (!(error instanceof SessionChanged)) {
       pending.classList.add("error");
@@ -630,9 +672,11 @@ async function initialize() {
   }
   for (const dialog of document.querySelectorAll("dialog")) dialog.addEventListener("cancel", (event) => { if (blockedClose(dialog.id)) event.preventDefault(); });
   $("chat-form").addEventListener("submit", askQuestion);
-  for (const example of document.querySelectorAll("[data-question]")) {
-    example.addEventListener("click", () => { $("chat-question").value = example.dataset.question; $("chat-question").focus(); });
-  }
+  $("refresh-chat-status").addEventListener("click", () => void loadChatAvailability());
+  $("chat-empty-action").addEventListener("click", () => {
+    if (state.user?.role === "admin") showView("documents");
+    else openTicket();
+  });
   $("select-document").addEventListener("click", () => $("document-file").click());
   $("document-file").addEventListener("change", uploadDocument);
   $("refresh-documents").addEventListener("click", () => void loadDocuments());

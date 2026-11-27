@@ -151,6 +151,45 @@ def test_chat_requires_authentication_and_a_question(
     )
 
 
+def test_chat_status_respects_visibility_and_the_active_embedding_model(
+    client: TestClient,
+    db: Session,
+    admin_headers: dict[str, str],
+    user_headers: dict[str, str],
+    indexed_draft: dict[str, object],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    assert client.get("/chat/status").status_code == 401
+    user_status = client.get("/chat/status", headers=user_headers)
+    assert user_status.status_code == 200
+    assert user_status.headers["cache-control"] == "no-store"
+    assert user_status.json() == {"has_indexed_documents": False}
+    assert client.get("/chat/status", headers=admin_headers).json() == {
+        "has_indexed_documents": True
+    }
+    document_id = indexed_draft["document_id"]
+    assert (
+        client.patch(
+            f"/documents/{document_id}/visibility",
+            json={"is_published": True},
+            headers=admin_headers,
+        ).status_code
+        == 200
+    )
+    assert client.get("/chat/status", headers=user_headers).json() == {
+        "has_indexed_documents": True
+    }
+    chunk = db.get(DocumentChunk, indexed_draft["chunk_id"])
+    assert chunk is not None
+    chunk.embedding_model = "old-model"
+    db.commit()
+    assert client.get("/chat/status", headers=user_headers).json() == {
+        "has_indexed_documents": False
+    }
+
+
 def test_chat_sanitizes_provider_failures(
     client: TestClient,
     user_headers: dict[str, str],

@@ -36,16 +36,29 @@ def find_visible_document_chunk(
     return db.execute(statement).mappings().one_or_none()
 
 
-def retrieve_document_chunks(
-    db: Session, query: str, limit: int, *, viewer_role: UserRole
-) -> Sequence[RowMapping]:
-    candidates = _visible_chunks(viewer_role).where(
+def _visible_indexed_chunks(
+    viewer_role: UserRole,
+) -> Select[tuple[int, int, str, int, int | None, str]]:
+    return _visible_chunks(viewer_role).where(
         DocumentChunk.embedding_model == EMBEDDING_MODEL_ID,
         DocumentChunk.embedding.is_not(None),
     )
-    if not db.scalar(select(candidates.with_only_columns(DocumentChunk.id).exists())):
+
+
+def has_indexed_document_chunks(db: Session, *, viewer_role: UserRole) -> bool:
+    candidates = _visible_indexed_chunks(viewer_role)
+    return bool(
+        db.scalar(select(candidates.with_only_columns(DocumentChunk.id).exists()))
+    )
+
+
+def retrieve_document_chunks(
+    db: Session, query: str, limit: int, *, viewer_role: UserRole
+) -> Sequence[RowMapping]:
+    if not has_indexed_document_chunks(db, viewer_role=viewer_role):
         return []
 
+    candidates = _visible_indexed_chunks(viewer_role)
     embedding = embed_query(query)
     distance = DocumentChunk.embedding.cosine_distance(embedding).label(
         "cosine_distance"

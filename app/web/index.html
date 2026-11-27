@@ -92,13 +92,20 @@
         <section class="page" id="page-chat" aria-labelledby="chat-heading" hidden>
           <div class="page-header"><div><h1 id="chat-heading">AI-ассистент</h1><p class="muted">Ответы по доступной вам документации со ссылками на источники.</p></div></div>
           <div class="panel chat-panel">
-            <div class="chat-empty" id="chat-empty">
+            <div class="chat-empty" id="chat-empty" hidden>
               <span class="empty-icon" aria-hidden="true">✧</span><h2>Чем помочь?</h2>
               <p class="muted">Задайте вопрос по инструкции или типовой проблеме.</p>
-              <div class="prompt-buttons"><button type="button" class="button secondary" data-question="Сколько минут ждать после истечения сеанса VPN?">Подключение к VPN</button><button type="button" class="button secondary" data-question="Как разблокировать учётную запись?">Доступ к аккаунту</button></div>
+            </div>
+            <div class="chat-empty" id="chat-availability" hidden>
+              <span class="empty-icon" aria-hidden="true">▱</span>
+              <div role="status" aria-atomic="true"><h2 id="chat-availability-title"></h2><p class="muted" id="chat-availability-message"></p></div>
+              <div class="prompt-buttons" id="chat-availability-actions" hidden>
+                <button type="button" class="button primary" id="chat-empty-action"></button>
+                <button type="button" class="button secondary" id="refresh-chat-status">Проверить снова</button>
+              </div>
             </div>
             <div class="chat-history" id="chat-history" role="log" aria-live="polite" hidden></div>
-            <form id="chat-form" class="chat-form">
+            <form id="chat-form" class="chat-form" hidden>
               <label class="visually-hidden" for="chat-question">Ваш вопрос</label>
               <textarea id="chat-question" maxlength="1000" rows="2" placeholder="Напишите вопрос…" required></textarea>
               <button type="submit" class="button primary" id="chat-send">Отправить <span aria-hidden="true">↑</span></button>

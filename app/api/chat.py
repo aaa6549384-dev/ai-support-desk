@@ -4,14 +4,22 @@ from starlette.concurrency import run_in_threadpool
 
 from app.ai.embeddings import EmbeddingError
 from app.ai.rag import NO_ANSWER, RAG_CONTEXT_LIMIT, generate_rag_answer
-from app.ai.retrieval import retrieve_document_chunks
+from app.ai.retrieval import has_indexed_document_chunks, retrieve_document_chunks
 from app.api.dependencies import CurrentUser, DbSession
 from app.api.llm import ConfiguredLlmProvider, observe_ai_operation
 from app.models.user import UserRole
-from app.schemas.chat import ChatRequest, ChatResponse, ChatSource
+from app.schemas.chat import ChatRequest, ChatResponse, ChatSource, ChatStatus
 from app.schemas.document import DocumentSearchHit
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
+
+
+@router.get("/status", response_model=ChatStatus)
+def chat_status(response: Response, user: CurrentUser, db: DbSession) -> ChatStatus:
+    response.headers["Cache-Control"] = "no-store"
+    return ChatStatus(
+        has_indexed_documents=has_indexed_document_chunks(db, viewer_role=user.role)
+    )
 
 
 def load_chat_context(

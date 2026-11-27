@@ -193,6 +193,7 @@ tbody tr:hover { background: #fbfaff; }
 .chat-panel { overflow: hidden; }
 .chat-empty { min-height: 265px; align-content: center; }
 .chat-empty h2 { font-size: 23px; }
+#chat-availability-message { max-width: 430px; margin-top: 7px; }
 .prompt-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 .chat-history { display: grid; gap: 17px; padding: 22px; overflow: auto; max-height: max(260px, 60vh); }
 .chat-message { max-width: min(92%, 760px); justify-self: start; padding: 12px 15px; border-radius: 0 15px 15px; background: #f1f3f9; overflow-wrap: anywhere; }

@@ -9,6 +9,10 @@ class ChatRequest(BaseModel):
     question: SearchQueryText
 
 
+class ChatStatus(BaseModel):
+    has_indexed_documents: bool
+
+
 class ChatSource(BaseModel):
     document_id: int
     chunk_id: int
