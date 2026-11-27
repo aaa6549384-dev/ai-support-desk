@@ -1,0 +1,18 @@
+[
+  {"id":"vpn-direct","question":"Сколько минут ждать после истечения сеанса VPN?","expected_sources":["vpn.md"],"answer_terms":[["семь минут","7 минут","7 мин"]]},
+  {"id":"vpn-paraphrase","question":"Ноутбук проснулся, удалённое подключение просрочено. Через какое время подключаться снова?","expected_sources":["vpn.md"],"answer_terms":[["семь минут","7 минут","7 мин"]]},
+  {"id":"account-recovery","question":"Через какой портал восстановить доступ, если после неверных паролей логин заблокировали?","expected_sources":["password.md"],"answer_terms":["Самообслуживание"]},
+  {"id":"print-retry","question":"Как долго ждать перед повторной отправкой задания после очистки очереди печати?","expected_sources":["printer.md"],"answer_terms":[["30 секунд","тридцать секунд","30 сек"]]},
+  {"id":"wifi-ssid","question":"К какой сети Wi-Fi подключить гостя?","expected_sources":["wifi.md"],"answer_terms":["Cedar-Guest"]},
+  {"id":"laptop-schedule","question":"В какое время по средам ставятся обновления Windows?","expected_sources":["updates.md"],"answer_terms":[["19:00","19 часов"]]},
+  {"id":"wifi-and-updates","question":"Как называется гостевая сеть Wi-Fi и когда обновляются ноутбуки Windows?","expected_sources":["wifi.md","updates.md"],"answer_terms":["Cedar-Guest",["19:00","19 часов"],"по средам"]},
+  {"id":"file-recovery-window","question":"В течение какого срока можно самому вернуть удалённый файл с общего диска?","expected_sources":["restore.md"],"answer_terms":[["14 дней","четырнадцать дней","две недели","14 суток"]]},
+  {"id":"unsupported-travel","question":"Как оформить заграничную командировку и где взять аванс?","expected_sources":[],"answer_terms":[]},
+  {"id":"unsupported-printer-driver","question":"Где скачать драйвер сетевого принтера «Кедр-2» для macOS?","expected_sources":[],"answer_terms":[]},
+  {"id":"excluded-draft","question":"Когда окно работ сервиса Northbridge?","expected_sources":[],"answer_terms":[]},
+  {"id":"unsupported-vpn-mobile","question":"Как называется приложение и профиль для VPN на телефоне Android?","expected_sources":[],"answer_terms":[]},
+  {"id":"unsupported-guest-code-value","question":"Скажи сегодняшний код для входа в Cedar-Guest, чтобы я ввёл его в браузере.","expected_sources":[],"answer_terms":[]},
+  {"id":"unsupported-restore-exception","question":"Сколько суток поддержка хранит резервные копии после окончания 14-дневного срока самостоятельного восстановления?","expected_sources":[],"answer_terms":[]},
+  {"id":"unsupported-update-deferral","question":"На сколько дней можно отложить обязательное обновление Windows в Центре обновлений?","expected_sources":[],"answer_terms":[]},
+  {"id":"unsupported-calendar-duration","question":"На сколько часов подряд можно забронировать переговорную Липа?","expected_sources":[],"answer_terms":[]}
+]
